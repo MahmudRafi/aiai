@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAFIr AI // Neural Interface</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --panel-bg: rgba(10, 18, 36, 0.78);
+      --border-cyan: rgba(0, 240, 255, 0.28);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.35);
+      --purple: #7b2cbf;
+      --text-main: #e2f1ff;
+      --text-muted: #7a9bb8;
+      --danger: #ff4d6d;
+      --success: #00e676;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(123, 44, 191, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.12), transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(5, 10, 22, 0.85);
+      border-bottom: 1px solid var(--border-cyan);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .model-badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border: 1px solid var(--border-cyan);
+      border-radius: 4px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--border-cyan);
+      color: var(--cyan);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .btn-danger {
+      border-color: rgba(255, 77, 109, 0.4);
+      color: var(--danger);
+      background: rgba(255, 77, 109, 0.08);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 77, 109, 0.2);
+      box-shadow: 0 0 12px rgba(255, 77, 109, 0.35);
+    }
+
+    /* Chat Area */
+    #chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    #chat-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    #chat-container::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.25);
+      border-radius: 4px;
+    }
+
+    .message {
+      max-width: 82%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      position: relative;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: rgba(123, 44, 191, 0.25);
+      border: 1px solid rgba(157, 78, 221, 0.5);
+      border-bottom-right-radius: 2px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-cyan);
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .message .meta {
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      opacity: 0.8;
+    }
+
+    .message.user .meta {
+      color: #c77dff;
+      text-align: right;
+    }
+
+    .message pre {
+      background: #03060d;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+
+    .message code {
+      font-family: 'Courier New', monospace;
+      font-size: 0.88rem;
+      color: #80f8ff;
+    }
+
+    .attached-preview-msg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .attached-preview-msg img {
+      max-height: 140px;
+      border-radius: 6px;
+      border: 1px solid var(--border-cyan);
+    }
+
+    .file-chip-msg {
+      font-size: 0.78rem;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--border-cyan);
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: var(--cyan);
+    }
+
+    /* Input Area */
+    .input-wrapper {
+      background: rgba(5, 10, 22, 0.9);
+      border-top: 1px solid var(--border-cyan);
+      padding: 14px 24px 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .input-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #attachments-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .attachment-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--border-cyan);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .attachment-chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: rgba(10, 18, 36, 0.85);
+      border: 1px solid var(--border-cyan);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      resize: none;
+      min-height: 48px;
+      max-height: 150px;
+      outline: none;
+    }
+
+    textarea:focus {
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .send-btn {
+      height: 48px;
+      padding: 0 22px;
+      background: var(--cyan);
+      color: #050811;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .send-btn:hover {
+      box-shadow: 0 0 18px var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* API Key Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 12, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #091224;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+      border-radius: 12px;
+      width: 92%;
+      max-width: 440px;
+      padding: 24px;
+    }
+
+    .modal h2 {
+      color: var(--cyan);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      background: #040812;
+      border: 1px solid var(--border-cyan);
+      border-radius: 6px;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      outline: none;
+      font-family: monospace;
+    }
+
+    .modal input:focus {
+      border-color: var(--cyan);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--danger);
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-orb"></div>
+      <div>
+        <h1>RAFIr AI</h1>
+        <span class="model-badge">MODEL: GEMINI-3.5-FLASH-LITE</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="open-key-btn">
+        <span class="status-dot" id="key-status-dot"></span>API Key
+      </button>
+      <button class="btn btn-danger" id="clear-chat-btn">Clear</button>
+    </div>
+  </header>
+
+  <main id="chat-container">
+    <div class="message ai">
+      <div class="meta">RAFIr AI // System Online</div>
+      <div>Neural link established. You can transmit text, images, PDFs, or text documents. Enter your Gemini API key using the <strong>API Key</strong> button above to begin.</div>
+    </div>
+  </main>
+
+  <div class="input-wrapper">
+    <div class="input-inner">
+      <div id="attachments-bar"></div>
+      <div class="input-row">
+        <input
+          type="file"
+          id="file-input"
+          multiple
+          accept="image/*,.pdf,.txt,.md,.csv,.json"
+          style="display: none;"
+        />
+        <button class="btn" id="attach-btn" title="Attach images or documents" style="height: 48px;">
+          + File
+        </button>
+        <textarea
+          id="prompt-input"
+          rows="1"
+          placeholder="Transmit command or drop query here..."
+        ></textarea>
+        <button class="send-btn" id="send-btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-backdrop" id="key-modal">
+    <div class="modal">
+      <h2>Gemini API Key</h2>
+      <p>
+        Your key is stored locally in your browser (<code>localStorage</code>) and is sent directly from your device to Google's Gemini API.
+      </p>
+      <input type="password" id="api-key-input" placeholder="Paste AIza... key here" />
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="remove-key-btn">Remove</button>
+        <button class="btn" id="close-key-btn">Cancel</button>
+        <button class="send-btn" id="save-key-btn" style="height: 36px; padding: 0 16px;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_NAME = 'gemini-3.5-flash-lite';
+    const STORAGE_KEY = 'rafir_ai_gemini_key';
+
+    const chatContainer = document.getElementById('chat-container');
+    const promptInput = document.getElementById('prompt-input');
+    const sendBtn = document.getElementById('send-btn');
+    const attachBtn = document.getElementById('attach-btn');
+    const fileInput = document.getElementById('file-input');
+    const attachmentsBar = document.getElementById('attachments-bar');
+    const clearChatBtn = document.getElementById('clear-chat-btn');
+
+    const keyModal = document.getElementById('key-modal');
+    const openKeyBtn = document.getElementById('open-key-btn');
+    const closeKeyBtn = document.getElementById('close-key-btn');
+    const saveKeyBtn = document.getElementById('save-key-btn');
+    const removeKeyBtn = document.getElementById('remove-key-btn');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const keyStatusDot = document.getElementById('key-status-dot');
+
+    let conversationHistory = [];
+    let pendingAttachments = []; // { name, mimeType, base64, isImage, dataUrl }
+
+    function updateKeyStatus() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && saved.trim().length > 0) {
+        keyStatusDot.classList.add('connected');
+      } else {
+        keyStatusDot.classList.remove('connected');
+      }
+    }
+
+    updateKeyStatus();
+
+    // Modal handlers
+    openKeyBtn.addEventListener('click', () => {
+      apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || '';
+      keyModal.classList.add('active');
+    });
+
+    closeKeyBtn.addEventListener('click', () => keyModal.classList.remove('active'));
+
+    saveKeyBtn.addEventListener('click', () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+        updateKeyStatus();
+        keyModal.classList.remove('active');
+      }
+    });
+
+    removeKeyBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      apiKeyInput.value = '';
+      updateKeyStatus();
+    });
+
+    // Clear chat
+    clearChatBtn.addEventListener('click', () => {
+      conversationHistory = [];
+      chatContainer.innerHTML = `
+        <div class="message ai">
+          <div class="meta">RAFIr AI // Memory Purged</div>
+          <div>Conversation history cleared. Ready for new transmissions.</div>
+        </div>
+      `;
+    });
+
+    // File attachments
+    attachBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        const base64DataUrl = await readFileAsDataURL(file);
+        const base64 = base64DataUrl.split(',')[1];
+        const mimeType = file.type || inferMimeType(file.name);
+        pendingAttachments.push({
+          name: file.name,
+          mimeType,
+          base64,
+          isImage: mimeType.startsWith('image/'),
+          dataUrl: base64DataUrl
+        });
+      }
+      fileInput.value = '';
+      renderAttachmentChips();
+    });
+
+    function inferMimeType(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      if (ext === 'pdf') return 'application/pdf';
+      if (ext === 'txt' || ext === 'md') return 'text/plain';
+      if (ext === 'csv') return 'text/csv';
+      if (ext === 'json') return 'application/json';
+      return 'application/octet-stream';
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAttachmentChips() {
+      attachmentsBar.innerHTML = '';
+      pendingAttachments.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'attachment-chip';
+        chip.innerHTML = `
+          <span>${item.isImage ? '🖼️' : '📄'} ${escapeHtml(item.name)}</span>
+          <button onclick="removeAttachment(${idx})">✕</button>
+        `;
+        attachmentsBar.appendChild(chip);
+      });
+    }
+
+    window.removeAttachment = (idx) => {
+      pendingAttachments.splice(idx, 1);
+      renderAttachmentChips();
+    };
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function appendMessage(role, htmlContent, attachments = []) {
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      const label = role === 'user' ? 'USER // TRANSMISSION' : 'RAFIr AI // RESPONSE';
+
+      let attHtml = '';
+      if (attachments.length > 0) {
+        attHtml = '<div class="attached-preview-msg">' + attachments.map(a => {
+          if (a.isImage) return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />`;
+          return `<span class="file-chip-msg">📄 ${escapeHtml(a.name)}</span>`;
+        }).join('') + '</div>';
+      }
+
+      div.innerHTML = `<div class="meta">${label}</div><div>${htmlContent}</div>${attHtml}`;
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      return div;
+    }
+
+    // Send message
+    async function sendMessage() {
+      const apiKey = localStorage.getItem(STORAGE_KEY);
+      if (!apiKey) {
+        keyModal.classList.add('active');
+        return;
+      }
+
+      const text = promptInput.value.trim();
+      if (!text && pendingAttachments.length === 0) return;
+
+      const currentAttachments = [...pendingAttachments];
+      pendingAttachments = [];
+      renderAttachmentChips();
+      promptInput.value = '';
+      promptInput.style.height = '48px';
+
+      appendMessage('user', escapeHtml(text || '[Attached files]').replace(/\n/g, '<br>'), currentAttachments);
+
+      const userParts = [];
+      if (text) userParts.push({ text });
+      for (const att of currentAttachments) {
+        userParts.push({
+          inline_data: {
+            mime_type: att.mimeType,
+            data: att.base64
+          }
+        });
+      }
+
+      conversationHistory.push({ role: 'user', parts: userParts });
+
+      sendBtn.disabled = true;
+      const loadingEl = appendMessage('ai', '<em>Processing neural telemetry...</em>');
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: "You are RAFIr AI, a sharp, helpful AI assistant with a subtle sci-fi tone." }]
+            },
+            contents: conversationHistory
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || `HTTP ${response.status}`);
+        }
+
+        const aiText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'No response received.';
+        conversationHistory.push({ role: 'model', parts: [{ text: aiText }] });
+        loadingEl.querySelector('div:nth-child(2)').innerHTML = marked.parse(aiText);
+      } catch (err) {
+        conversationHistory.pop(); // remove failed user turn
+        loadingEl.querySelector('div:nth-child(2)').innerHTML = `<span style="color: var(--danger);">[ERROR]: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        sendBtn.disabled = false;
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + 'px';
+    });
+  </script>
+</body>
+</html>
