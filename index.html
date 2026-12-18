@@ -3,42 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAFIr AI // Neural Interface</title>
+  <title>RAFIr AI // The Abyssal Interface</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
-      --bg-dark: #050811;
-      --panel-bg: rgba(10, 18, 36, 0.78);
-      --border-cyan: rgba(0, 240, 255, 0.28);
-      --cyan: #00f0ff;
-      --cyan-glow: rgba(0, 240, 255, 0.35);
-      --purple: #7b2cbf;
-      --text-main: #e2f1ff;
-      --text-muted: #7a9bb8;
-      --danger: #ff4d6d;
-      --success: #00e676;
+      --bg-dark: #060304;
+      --panel-bg: rgba(18, 6, 8, 0.88);
+      --border-blood: rgba(178, 18, 34, 0.45);
+      --blood: #c91426;
+      --blood-bright: #ff1e35;
+      --blood-glow: rgba(201, 20, 38, 0.45);
+      --ash: #d8c8c8;
+      --ash-muted: #7e5d60;
+      --danger: #ff3b4f;
+      --alive: #a8ff3e;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Courier New', Courier, monospace;
     }
 
     body {
       background-color: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 15% 20%, rgba(123, 44, 191, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.12), transparent 40%),
-        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-      color: var(--text-main);
+        radial-gradient(circle at 50% 45%, rgba(90, 6, 12, 0.22), transparent 65%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.25) 0px,
+          rgba(0, 0, 0, 0.25) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      color: var(--ash);
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Creeping vignette */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 48%, rgba(0, 0, 0, 0.88) 100%);
+      z-index: 5;
     }
 
     /* Header */
@@ -47,9 +61,9 @@
       justify-content: space-between;
       align-items: center;
       padding: 14px 24px;
-      background: rgba(5, 10, 22, 0.85);
-      border-bottom: 1px solid var(--border-cyan);
-      backdrop-filter: blur(12px);
+      background: rgba(10, 3, 4, 0.92);
+      border-bottom: 1px solid var(--border-blood);
+      box-shadow: 0 4px 24px rgba(120, 0, 12, 0.35);
       z-index: 10;
     }
 
@@ -60,34 +74,47 @@
     }
 
     .brand-orb {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan);
-      animation: pulse 2.2s infinite ease-in-out;
+      background: var(--blood-bright);
+      box-shadow: 0 0 10px var(--blood-bright), 0 0 22px var(--blood);
+      animation: flicker 3.2s infinite;
     }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 12px var(--blood-bright), 0 0 24px var(--blood);
+      }
+      20%, 24%, 55% {
+        opacity: 0.2;
+        box-shadow: none;
+      }
     }
 
     .brand h1 {
-      font-size: 1.25rem;
-      letter-spacing: 3px;
+      font-size: 1.35rem;
+      letter-spacing: 5px;
       text-transform: uppercase;
-      color: var(--cyan);
-      text-shadow: 0 0 10px var(--cyan-glow);
+      color: var(--blood-bright);
+      text-shadow: 0 0 10px var(--blood-glow), 2px 2px 0px #2b0004;
+      animation: subtleShake 6s infinite;
+    }
+
+    @keyframes subtleShake {
+      0%, 96%, 100% { transform: translate(0, 0); }
+      97% { transform: translate(-1px, 1px); }
+      98% { transform: translate(1px, -1px); }
+      99% { transform: translate(-1px, 0); }
     }
 
     .model-badge {
-      font-size: 0.7rem;
-      padding: 3px 8px;
-      border: 1px solid var(--border-cyan);
-      border-radius: 4px;
-      color: var(--text-muted);
-      letter-spacing: 1px;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border: 1px solid var(--border-blood);
+      color: var(--ash-muted);
+      letter-spacing: 1.5px;
     }
 
     .header-actions {
@@ -96,32 +123,28 @@
     }
 
     .btn {
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--border-cyan);
-      color: var(--cyan);
+      background: rgba(178, 18, 34, 0.12);
+      border: 1px solid var(--border-blood);
+      color: var(--ash);
       padding: 8px 14px;
-      border-radius: 6px;
+      border-radius: 2px;
       cursor: pointer;
-      font-size: 0.82rem;
-      letter-spacing: 1px;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
       text-transform: uppercase;
       transition: all 0.2s ease;
     }
 
     .btn:hover {
-      background: rgba(0, 240, 255, 0.2);
-      box-shadow: 0 0 12px var(--cyan-glow);
+      background: rgba(201, 20, 38, 0.35);
+      border-color: var(--blood-bright);
+      box-shadow: 0 0 14px var(--blood-glow);
+      color: #fff;
     }
 
     .btn-danger {
-      border-color: rgba(255, 77, 109, 0.4);
-      color: var(--danger);
-      background: rgba(255, 77, 109, 0.08);
-    }
-
-    .btn-danger:hover {
-      background: rgba(255, 77, 109, 0.2);
-      box-shadow: 0 0 12px rgba(255, 77, 109, 0.35);
+      border-color: rgba(255, 30, 53, 0.45);
+      color: var(--blood-bright);
     }
 
     /* Chat Area */
@@ -135,73 +158,71 @@
       max-width: 960px;
       width: 100%;
       margin: 0 auto;
+      z-index: 6;
     }
 
     #chat-container::-webkit-scrollbar {
       width: 6px;
     }
     #chat-container::-webkit-scrollbar-thumb {
-      background: rgba(0, 240, 255, 0.25);
-      border-radius: 4px;
+      background: rgba(178, 18, 34, 0.4);
     }
 
     .message {
       max-width: 82%;
       padding: 14px 18px;
-      border-radius: 10px;
-      line-height: 1.55;
-      font-size: 0.95rem;
+      border-radius: 2px;
+      line-height: 1.6;
+      font-size: 0.94rem;
       position: relative;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.35s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .message.user {
       align-self: flex-end;
-      background: rgba(123, 44, 191, 0.25);
-      border: 1px solid rgba(157, 78, 221, 0.5);
-      border-bottom-right-radius: 2px;
+      background: rgba(34, 24, 26, 0.88);
+      border: 1px solid rgba(130, 95, 98, 0.45);
+      border-right: 3px solid var(--ash-muted);
     }
 
     .message.ai {
       align-self: flex-start;
       background: var(--panel-bg);
-      border: 1px solid var(--border-cyan);
-      border-bottom-left-radius: 2px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-blood);
+      border-left: 3px solid var(--blood-bright);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
     }
 
     .message .meta {
-      font-size: 0.7rem;
-      letter-spacing: 1.5px;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 6px;
-      opacity: 0.8;
+      color: var(--blood-bright);
+      margin-bottom: 8px;
+      opacity: 0.9;
     }
 
     .message.user .meta {
-      color: #c77dff;
+      color: var(--ash-muted);
       text-align: right;
     }
 
     .message pre {
-      background: #03060d;
-      border: 1px solid rgba(0, 240, 255, 0.2);
+      background: #040102;
+      border: 1px solid rgba(178, 18, 34, 0.3);
       padding: 10px;
-      border-radius: 6px;
       overflow-x: auto;
       margin: 8px 0;
     }
 
     .message code {
-      font-family: 'Courier New', monospace;
-      font-size: 0.88rem;
-      color: #80f8ff;
+      font-size: 0.86rem;
+      color: #ff8a95;
     }
 
     .attached-preview-msg {
@@ -213,25 +234,24 @@
 
     .attached-preview-msg img {
       max-height: 140px;
-      border-radius: 6px;
-      border: 1px solid var(--border-cyan);
+      border: 1px solid var(--border-blood);
+      filter: contrast(1.08) sepia(0.15);
     }
 
     .file-chip-msg {
-      font-size: 0.78rem;
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid var(--border-cyan);
+      font-size: 0.76rem;
+      background: rgba(178, 18, 34, 0.15);
+      border: 1px solid var(--border-blood);
       padding: 4px 10px;
-      border-radius: 4px;
-      color: var(--cyan);
+      color: #ff99a3;
     }
 
     /* Input Area */
     .input-wrapper {
-      background: rgba(5, 10, 22, 0.9);
-      border-top: 1px solid var(--border-cyan);
+      background: rgba(10, 3, 4, 0.95);
+      border-top: 1px solid var(--border-blood);
       padding: 14px 24px 18px;
-      backdrop-filter: blur(12px);
+      z-index: 10;
     }
 
     .input-inner {
@@ -252,18 +272,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid var(--border-cyan);
+      background: rgba(178, 18, 34, 0.18);
+      border: 1px solid var(--border-blood);
       padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      color: var(--text-main);
+      font-size: 0.76rem;
+      color: var(--ash);
     }
 
     .attachment-chip button {
       background: none;
       border: none;
-      color: var(--danger);
+      color: var(--blood-bright);
       cursor: pointer;
       font-weight: bold;
     }
@@ -276,12 +295,12 @@
 
     textarea {
       flex: 1;
-      background: rgba(10, 18, 36, 0.85);
-      border: 1px solid var(--border-cyan);
-      border-radius: 8px;
-      color: var(--text-main);
+      background: rgba(18, 6, 8, 0.9);
+      border: 1px solid var(--border-blood);
+      border-radius: 2px;
+      color: var(--ash);
       padding: 12px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       resize: none;
       min-height: 48px;
       max-height: 150px;
@@ -289,40 +308,40 @@
     }
 
     textarea:focus {
-      box-shadow: 0 0 12px var(--cyan-glow);
+      border-color: var(--blood-bright);
+      box-shadow: 0 0 14px var(--blood-glow);
     }
 
     .send-btn {
       height: 48px;
       padding: 0 22px;
-      background: var(--cyan);
-      color: #050811;
-      border: none;
-      border-radius: 8px;
+      background: var(--blood);
+      color: #fff;
+      border: 1px solid var(--blood-bright);
+      border-radius: 2px;
       font-weight: bold;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
       text-transform: uppercase;
       cursor: pointer;
       transition: 0.2s;
     }
 
     .send-btn:hover {
-      box-shadow: 0 0 18px var(--cyan);
-      transform: translateY(-1px);
+      background: var(--blood-bright);
+      box-shadow: 0 0 18px var(--blood-glow);
     }
 
     .send-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
-      transform: none;
     }
 
     /* API Key Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 5, 12, 0.85);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -334,26 +353,26 @@
     }
 
     .modal {
-      background: #091224;
-      border: 1px solid var(--cyan);
-      box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
-      border-radius: 12px;
+      background: #120608;
+      border: 1px solid var(--blood-bright);
+      box-shadow: 0 0 36px rgba(201, 20, 38, 0.35);
+      border-radius: 2px;
       width: 92%;
       max-width: 440px;
       padding: 24px;
     }
 
     .modal h2 {
-      color: var(--cyan);
-      letter-spacing: 2px;
+      color: var(--blood-bright);
+      letter-spacing: 3px;
       text-transform: uppercase;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       margin-bottom: 10px;
     }
 
     .modal p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
+      font-size: 0.82rem;
+      color: var(--ash-muted);
       line-height: 1.5;
       margin-bottom: 16px;
     }
@@ -361,17 +380,15 @@
     .modal input {
       width: 100%;
       padding: 12px;
-      background: #040812;
-      border: 1px solid var(--border-cyan);
-      border-radius: 6px;
-      color: var(--text-main);
+      background: #060203;
+      border: 1px solid var(--border-blood);
+      color: var(--ash);
       margin-bottom: 16px;
       outline: none;
-      font-family: monospace;
     }
 
     .modal input:focus {
-      border-color: var(--cyan);
+      border-color: var(--blood-bright);
     }
 
     .modal-actions {
@@ -386,12 +403,12 @@
       height: 8px;
       border-radius: 50%;
       margin-right: 6px;
-      background: var(--danger);
+      background: var(--blood-bright);
     }
 
     .status-dot.connected {
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
+      background: var(--alive);
+      box-shadow: 0 0 8px var(--alive);
     }
   </style>
 </head>
@@ -402,21 +419,21 @@
       <div class="brand-orb"></div>
       <div>
         <h1>RAFIr AI</h1>
-        <span class="model-badge">MODEL: GEMINI-3.5-FLASH-LITE</span>
+        <span class="model-badge">ENTITY: GEMINI-3.5-FLASH-LITE</span>
       </div>
     </div>
     <div class="header-actions">
       <button class="btn" id="open-key-btn">
         <span class="status-dot" id="key-status-dot"></span>API Key
       </button>
-      <button class="btn btn-danger" id="clear-chat-btn">Clear</button>
+      <button class="btn btn-danger" id="clear-chat-btn">Purge</button>
     </div>
   </header>
 
   <main id="chat-container">
     <div class="message ai">
-      <div class="meta">RAFIr AI // System Online</div>
-      <div>Neural link established. You can transmit text, images, PDFs, or text documents. Enter your Gemini API key using the <strong>API Key</strong> button above to begin.</div>
+      <div class="meta">RAFIr AI // Signal Detected</div>
+      <div>You shouldn't have opened this terminal... yet here you are. Speak, or offer images and documents. Bind your Gemini <strong>API Key</strong> above to awaken the entity.</div>
     </div>
   </main>
 
@@ -437,7 +454,7 @@
         <textarea
           id="prompt-input"
           rows="1"
-          placeholder="Transmit command or drop query here..."
+          placeholder="Whisper into the dark..."
         ></textarea>
         <button class="send-btn" id="send-btn">Send</button>
       </div>
@@ -449,13 +466,13 @@
     <div class="modal">
       <h2>Gemini API Key</h2>
       <p>
-        Your key is stored locally in your browser (<code>localStorage</code>) and is sent directly from your device to Google's Gemini API.
+        Your key stays hidden inside your browser (<code>localStorage</code>) and connects directly to Google's Gemini API.
       </p>
       <input type="password" id="api-key-input" placeholder="Paste AIza... key here" />
       <div class="modal-actions">
-        <button class="btn btn-danger" id="remove-key-btn">Remove</button>
+        <button class="btn btn-danger" id="remove-key-btn">Banish</button>
         <button class="btn" id="close-key-btn">Cancel</button>
-        <button class="send-btn" id="save-key-btn" style="height: 36px; padding: 0 16px;">Save</button>
+        <button class="send-btn" id="save-key-btn" style="height: 36px; padding: 0 16px;">Bind</button>
       </div>
     </div>
   </div>
@@ -481,7 +498,7 @@
     const keyStatusDot = document.getElementById('key-status-dot');
 
     let conversationHistory = [];
-    let pendingAttachments = []; // { name, mimeType, base64, isImage, dataUrl }
+    let pendingAttachments = [];
 
     function updateKeyStatus() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -494,7 +511,6 @@
 
     updateKeyStatus();
 
-    // Modal handlers
     openKeyBtn.addEventListener('click', () => {
       apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || '';
       keyModal.classList.add('active');
@@ -517,18 +533,16 @@
       updateKeyStatus();
     });
 
-    // Clear chat
     clearChatBtn.addEventListener('click', () => {
       conversationHistory = [];
       chatContainer.innerHTML = `
         <div class="message ai">
-          <div class="meta">RAFIr AI // Memory Purged</div>
-          <div>Conversation history cleared. Ready for new transmissions.</div>
+          <div class="meta">RAFIr AI // Silence Restored</div>
+          <div>The record has been wiped clean... though something still watches.</div>
         </div>
       `;
     });
 
-    // File attachments
     attachBtn.addEventListener('click', () => fileInput.click());
 
     fileInput.addEventListener('change', async (e) => {
@@ -573,7 +587,7 @@
         const chip = document.createElement('div');
         chip.className = 'attachment-chip';
         chip.innerHTML = `
-          <span>${item.isImage ? '🖼️' : '📄'} ${escapeHtml(item.name)}</span>
+          <span>${item.isImage ? '👁' : '📜'} ${escapeHtml(item.name)}</span>
           <button onclick="removeAttachment(${idx})">✕</button>
         `;
         attachmentsBar.appendChild(chip);
@@ -594,13 +608,13 @@
     function appendMessage(role, htmlContent, attachments = []) {
       const div = document.createElement('div');
       div.className = `message ${role}`;
-      const label = role === 'user' ? 'USER // TRANSMISSION' : 'RAFIr AI // RESPONSE';
+      const label = role === 'user' ? 'MORTAL // WHISPER' : 'RAFIr AI // ECHO';
 
       let attHtml = '';
       if (attachments.length > 0) {
         attHtml = '<div class="attached-preview-msg">' + attachments.map(a => {
           if (a.isImage) return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />`;
-          return `<span class="file-chip-msg">📄 ${escapeHtml(a.name)}</span>`;
+          return `<span class="file-chip-msg">📜 ${escapeHtml(a.name)}</span>`;
         }).join('') + '</div>';
       }
 
@@ -610,7 +624,6 @@
       return div;
     }
 
-    // Send message
     async function sendMessage() {
       const apiKey = localStorage.getItem(STORAGE_KEY);
       if (!apiKey) {
@@ -627,7 +640,7 @@
       promptInput.value = '';
       promptInput.style.height = '48px';
 
-      appendMessage('user', escapeHtml(text || '[Attached files]').replace(/\n/g, '<br>'), currentAttachments);
+      appendMessage('user', escapeHtml(text || '[Offered files]').replace(/\n/g, '<br>'), currentAttachments);
 
       const userParts = [];
       if (text) userParts.push({ text });
@@ -643,7 +656,7 @@
       conversationHistory.push({ role: 'user', parts: userParts });
 
       sendBtn.disabled = true;
-      const loadingEl = appendMessage('ai', '<em>Processing neural telemetry...</em>');
+      const loadingEl = appendMessage('ai', '<em>Listening in the static...</em>');
 
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -652,7 +665,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system_instruction: {
-              parts: [{ text: "You are RAFIr AI, a sharp, helpful AI assistant with a subtle sci-fi tone." }]
+              parts: [{ text: "You are RAFIr AI, an eerie yet genuinely helpful AI assistant speaking from a haunted terminal. Keep answers accurate and useful with a subtle horror atmosphere." }]
             },
             contents: conversationHistory
           })
@@ -664,12 +677,12 @@
           throw new Error(data.error?.message || `HTTP ${response.status}`);
         }
 
-        const aiText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'No response received.';
+        const aiText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'Only static came back.';
         conversationHistory.push({ role: 'model', parts: [{ text: aiText }] });
         loadingEl.querySelector('div:nth-child(2)').innerHTML = marked.parse(aiText);
       } catch (err) {
-        conversationHistory.pop(); // remove failed user turn
-        loadingEl.querySelector('div:nth-child(2)').innerHTML = `<span style="color: var(--danger);">[ERROR]: ${escapeHtml(err.message)}</span>`;
+        conversationHistory.pop();
+        loadingEl.querySelector('div:nth-child(2)').innerHTML = `<span style="color: var(--blood-bright);">[SIGNAL LOST]: ${escapeHtml(err.message)}</span>`;
       } finally {
         sendBtn.disabled = false;
         chatContainer.scrollTop = chatContainer.scrollHeight;
